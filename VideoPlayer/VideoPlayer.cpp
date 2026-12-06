@@ -5,6 +5,7 @@
 //---------------------------------------------------------------------------
 USEFORM("hotkeys\FormHotkeys.cpp", frmHotkeys);
 USEFORM("scripting\FormLuaScript.cpp", frmLuaScript);
+USEFORM("ffmpeg\FormFfmpegConvert.cpp", frmFfmpegConvert);
 USEFORM("FormMain.cpp", frmMain);
 USEFORM("FormSettings.cpp", frmSettings);
 USEFORM("FormAbout.cpp", frmAbout);
@@ -40,6 +41,7 @@ WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		Application->CreateForm(__classid(TfrmMpvSetProperty), &frmMpvSetProperty);
 		Application->CreateForm(__classid(TfrmIntroOutroSkip), &frmIntroOutroSkip);
 		Application->CreateForm(__classid(TfrmAddUrl), &frmAddUrl);
+		Application->CreateForm(__classid(TfrmFfmpegConvert), &frmFfmpegConvert);
 
 		// initialize also when not showing window (starting minimized to tray)
 		frmMain->Initialize();

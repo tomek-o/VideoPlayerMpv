@@ -6,6 +6,7 @@
 #include "FormPlaylist.h"
 #include "FormIntroOutroSkip.h"
 #include "FormAddUrl.h"
+#include "FormFfmpegConvert.h"
 #include "Log.h"
 #include "Settings.h"
 //---------------------------------------------------------------------------
@@ -1042,3 +1043,20 @@ void __fastcall TfrmPlaylist::miPathsSelectedAbsoluteClick(TObject *Sender)
 	convertPaths(getSelectedIds(), false);
 }
 //---------------------------------------------------------------------------
+void __fastcall TfrmPlaylist::miFfmpegConvertClick(TObject *Sender)
+{
+	TListItem *item = lvPlaylist->Selected;
+	if (item == NULL)
+		return;
+	int id = item->Index;
+	const std::vector<FilteredPlaylistEntry>& entries = playlist.getFilteredEntries();
+	const FilteredPlaylistEntry &entry = entries[id];
+
+	if (entry.entry.fileName == "")
+		return;	// URL entry - nothing to convert
+	// copy - entry reference might be invalidated by playback updates while dialog is shown
+	AnsiString fileName = playlist.getFullPath(entry.entry.fileName);
+	frmFfmpegConvert->ShowModalWithFile(&appSettings.ffmpegConvert, fileName);	
+}
+//---------------------------------------------------------------------------
+

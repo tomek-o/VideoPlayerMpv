@@ -56,6 +56,8 @@ __published:	// IDE-managed Components
 	TMenuItem *N6;
 	TMenuItem *miPathsSelectedRelative;
 	TMenuItem *miPathsSelectedAbsolute;
+	TMenuItem *N7;
+	TMenuItem *miFfmpegConvert;
 	void __fastcall miAddFilesClick(TObject *Sender);
 	void __fastcall lvPlaylistData(TObject *Sender, TListItem *Item);
 	void __fastcall lvPlaylistKeyDown(TObject *Sender, WORD &Key,
@@ -84,6 +86,7 @@ __published:	// IDE-managed Components
 	void __fastcall miPathsAllAbsoluteClick(TObject *Sender);
 	void __fastcall miPathsSelectedRelativeClick(TObject *Sender);
 	void __fastcall miPathsSelectedAbsoluteClick(TObject *Sender);
+	void __fastcall miFfmpegConvertClick(TObject *Sender);
 private:	// User declarations
 	AnsiString fileName;
 	bool fileLoaded;

@@ -109,16 +109,17 @@
           <property category="win32.*.win32b.bcc32" name="option.H=.arg.merge" value="1"/>
           <property category="win32.*.win32b.bcc32" name="option.H=.enabled" value="1"/>
           <property category="win32.*.win32b.bcc32" name="option.Hc.enabled" value="1"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.10" value="..\scintilla\include"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.3" value="$(BDS)\include"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.4" value="$(BDS)\include\dinkumware"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.5" value="$(BDS)\include\vcl"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.6" value="..\jsoncpp\include"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.7" value="..\"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.8" value="..\libmpv\include"/>
-          <property category="win32.*.win32b.bcc32" name="option.I.arg.9" value="..\lua\src"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.10" value="..\lua\src"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.11" value="..\scintilla\include"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.4" value="$(BDS)\include"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.5" value="$(BDS)\include\dinkumware"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.6" value="$(BDS)\include\vcl"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.7" value="..\jsoncpp\include"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.8" value="..\"/>
+          <property category="win32.*.win32b.bcc32" name="option.I.arg.9" value="..\libmpv\include"/>
           <property category="win32.*.win32b.bcc32" name="option.I.arg.merge" value="1"/>
           <property category="win32.*.win32b.bcc32" name="option.I.enabled" value="1"/>
           <property category="win32.*.win32b.bcc32" name="option.Jgi.enabled" value="0"/>
@@ -173,33 +174,38 @@
           <property category="win32.*.win32b.bcc32" name="option.wuse.enabled" value="1"/>
           <property category="win32.*.win32b.brcc32" name="option.16.enabled" value="0"/>
           <property category="win32.*.win32b.brcc32" name="option.31.enabled" value="0"/>
-          <property category="win32.*.win32b.dcc32" name="option.I.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.dcc32" name="option.I.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.dcc32" name="option.I.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.dcc32" name="option.I.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.dcc32" name="option.I.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.dcc32" name="option.I.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.dcc32" name="option.I.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
           <property category="win32.*.win32b.dcc32" name="option.I.arg.merge" value="1"/>
           <property category="win32.*.win32b.dcc32" name="option.I.enabled" value="0"/>
-          <property category="win32.*.win32b.dcc32" name="option.O.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.dcc32" name="option.O.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.dcc32" name="option.O.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.dcc32" name="option.O.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.dcc32" name="option.O.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.dcc32" name="option.O.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.dcc32" name="option.O.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
           <property category="win32.*.win32b.dcc32" name="option.O.arg.merge" value="1"/>
           <property category="win32.*.win32b.dcc32" name="option.O.enabled" value="0"/>
-          <property category="win32.*.win32b.dcc32" name="option.R.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.dcc32" name="option.R.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.dcc32" name="option.R.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.dcc32" name="option.R.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.dcc32" name="option.R.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.dcc32" name="option.R.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.dcc32" name="option.R.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
           <property category="win32.*.win32b.dcc32" name="option.R.arg.merge" value="1"/>
           <property category="win32.*.win32b.dcc32" name="option.R.enabled" value="0"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.4" value="..\..\Borland Studio Projects"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.5" value="$(BDS)\lib"/>
-          <property category="win32.*.win32b.dcc32" name="option.U.arg.6" value="$(BDS)\lib\obj"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.5" value="..\..\Borland Studio Projects"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.6" value="$(BDS)\lib"/>
+          <property category="win32.*.win32b.dcc32" name="option.U.arg.7" value="$(BDS)\lib\obj"/>
           <property category="win32.*.win32b.dcc32" name="option.U.arg.merge" value="1"/>
           <property category="win32.*.win32b.dcc32" name="option.U.enabled" value="1"/>
           <property category="win32.*.win32b.dcc32" name="param.filenames.merge" value="1"/>
-          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.idl2cpp" name="option.I.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
           <property category="win32.*.win32b.idl2cpp" name="option.I.arg.merge" value="1"/>
           <property category="win32.*.win32b.idl2cpp" name="option.I.enabled" value="1"/>
           <property category="win32.*.win32b.ilink32" name="container.SelectedWarnings.containerenabled" value="1"/>
@@ -207,12 +213,13 @@
           <property category="win32.*.win32b.ilink32" name="option.Gi.enabled" value="0"/>
           <property category="win32.*.win32b.ilink32" name="option.Gpd.enabled" value="0"/>
           <property category="win32.*.win32b.ilink32" name="option.Gpr.enabled" value="0"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.3" value="$(BDS)\lib"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.4" value="$(BDS)\lib\obj"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.5" value="$(BDS)\lib\psdk"/>
-          <property category="win32.*.win32b.ilink32" name="option.L.arg.6" value="..\libmpv\lib"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.4" value="$(BDS)\lib"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.5" value="$(BDS)\lib\obj"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.6" value="$(BDS)\lib\psdk"/>
+          <property category="win32.*.win32b.ilink32" name="option.L.arg.7" value="..\libmpv\lib"/>
           <property category="win32.*.win32b.ilink32" name="option.L.arg.merge" value="1"/>
           <property category="win32.*.win32b.ilink32" name="option.L.enabled" value="1"/>
           <property category="win32.*.win32b.ilink32" name="option.Tpd.enabled" value="0"/>
@@ -221,9 +228,10 @@
           <property category="win32.*.win32b.ilink32" name="option.aa.enabled" value="1"/>
           <property category="win32.*.win32b.ilink32" name="option.ap.enabled" value="0"/>
           <property category="win32.*.win32b.ilink32" name="option.dynamicrtl.enabled" value="0"/>
-          <property category="win32.*.win32b.ilink32" name="option.j.arg.1" value="scripting"/>
-          <property category="win32.*.win32b.ilink32" name="option.j.arg.2" value="hotkeys"/>
-          <property category="win32.*.win32b.ilink32" name="option.j.arg.3" value="..\_PROJEKTY\turbocpp_template"/>
+          <property category="win32.*.win32b.ilink32" name="option.j.arg.1" value="ffmpeg"/>
+          <property category="win32.*.win32b.ilink32" name="option.j.arg.2" value="scripting"/>
+          <property category="win32.*.win32b.ilink32" name="option.j.arg.3" value="hotkeys"/>
+          <property category="win32.*.win32b.ilink32" name="option.j.arg.4" value="..\_PROJEKTY\turbocpp_template"/>
           <property category="win32.*.win32b.ilink32" name="option.j.arg.merge" value="1"/>
           <property category="win32.*.win32b.ilink32" name="option.j.enabled" value="0"/>
           <property category="win32.*.win32b.ilink32" name="option.m.enabled" value="0"/>
@@ -253,6 +261,7 @@
         <FILE FILENAME="scripting\LuaWinapi.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="LuaWinapi" FORMNAME="" DESIGNCLASS="" ADDITIONAL="scripting\LuaWinapi.h"/>
         <FILE FILENAME="scripting\LuaState.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="LuaState" FORMNAME="" DESIGNCLASS="" ADDITIONAL="scripting\LuaState.h"/>
         <FILE FILENAME="scripting\LuaExamples.h" CONTAINERID="" LOCALCOMMAND="" UNITNAME="" FORMNAME="" DESIGNCLASS=""/>
+        <FILE FILENAME="ffmpeg\FormFfmpegConvert.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FormFfmpegConvert" FORMNAME="frmFfmpegConvert" DESIGNCLASS="" ADDITIONAL="ffmpeg\FormFfmpegConvert.h"/>
         <FILE FILENAME="VideoPlayer.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="VideoPlayer" FORMNAME="" DESIGNCLASS=""/>
         <FILE FILENAME="VideoPlayer.res" CONTAINERID="ResTool" LOCALCOMMAND="" UNITNAME="VideoPlayer.res" FORMNAME="" DESIGNCLASS=""/>
         <FILE FILENAME="FormMain.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FormMain" FORMNAME="frmMain" DESIGNCLASS="" ADDITIONAL="FormMain.h"/>
@@ -276,6 +285,7 @@
         <FILE FILENAME="FormMpvSetProperty.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FormMpvSetProperty" FORMNAME="frmMpvSetProperty" DESIGNCLASS="" ADDITIONAL="FormMpvSetProperty.h"/>
         <FILE FILENAME="FormIntroOutroSkip.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FormIntroOutroSkip" FORMNAME="frmIntroOutroSkip" DESIGNCLASS="" ADDITIONAL="FormIntroOutroSkip.h"/>
         <FILE FILENAME="FormAddUrl.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FormAddUrl" FORMNAME="frmAddUrl" DESIGNCLASS="" ADDITIONAL="FormAddUrl.h"/>
+        <FILE FILENAME="ffmpeg\FfmpegConvertConf.cpp" CONTAINERID="CCompiler" LOCALCOMMAND="" UNITNAME="FfmpegConvertConf" FORMNAME="" DESIGNCLASS="" ADDITIONAL="ffmpeg\FfmpegConvertConf.h"/>
       </FILELIST>
       <IDEOPTIONS>
         <VersionInfo>
@@ -342,10 +352,10 @@
       </IDEOPTIONS>
     </BCBPROJECT>
 		<buildevents>
-			<buildevent file="turbocpp_template.bdsproj">
-				<precompile mode="0" cancancel="-1" capture="0" showconsole="0">$(PROJECTDIR)\build-tools\touch.exe $(PROJECTDIR)\FormAbout.cpp
+      <buildevent file="turbocpp_template.bdsproj">
+        <precompile mode="0" cancancel="-1" capture="0" showconsole="0">$(PROJECTDIR)\build-tools\touch.exe $(PROJECTDIR)\FormAbout.cpp
 </precompile>
-			</buildevent>
-		</buildevents>
+      </buildevent>
+    </buildevents>
 	</CPlusPlusBuilder.Personality>
 </BorlandProject>

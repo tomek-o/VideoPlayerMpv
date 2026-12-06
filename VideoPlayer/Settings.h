@@ -8,6 +8,7 @@
 #include <System.hpp>
 #include "HotKeyConf.h"
 #include "Mru.h"
+#include "FfmpegConvertConf.h"
 #include <list>
 #include <set>
 
@@ -107,7 +108,7 @@ public:
 	std::set<AnsiString> hiddenPlaylists;
 	bool hiddenPlaylistsModified;
 	Mru mruLua;
-
+	FfmpegConvertConf ffmpegConvert;
 };
 
 extern Settings appSettings;

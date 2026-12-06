@@ -214,6 +214,13 @@ object frmPlaylist: TfrmPlaylist
       Caption = 'Set intro/outro skip'
       OnClick = miSetIntroOutroSkipClick
     end
+    object N7: TMenuItem
+      Caption = '-'
+    end
+    object miFfmpegConvert: TMenuItem
+      Caption = 'Convert with FFmpeg'
+      OnClick = miFfmpegConvertClick
+    end
   end
   object OpenDialog: TOpenDialog
     Options = [ofHideReadOnly, ofAllowMultiSelect, ofFileMustExist, ofEnableSizing]

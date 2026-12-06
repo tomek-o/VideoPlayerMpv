@@ -357,6 +357,7 @@ int Settings::Read(AnsiString asFileName)
 	}
 
 	mruLua.LoadFrom(root["MRULua"]);
+	ffmpegConvert.fromJson(root["ffmpegConvert"]);
 
 	return 0;
 }
@@ -439,6 +440,7 @@ int Settings::Write(AnsiString asFileName)
 	}
 
 	mruLua.SaveTo(root["MRULua"]);
+	ffmpegConvert.toJson(root["ffmpegConvert"]);
 
 	std::string outputConfig = writer.write( root );
 
