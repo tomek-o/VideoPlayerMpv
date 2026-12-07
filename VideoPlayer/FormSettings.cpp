@@ -5,7 +5,7 @@
 
 #include "FormSettings.h"
 #include "FormHotkeys.h"
-#include "LogUnit.h"
+#include "logging/FormLog.h"
 #include "FormAbout.h"
 #include <SysUtils.hpp>
 #include <FileCtrl.hpp>
@@ -81,11 +81,11 @@ void __fastcall TfrmSettings::FormShow(TObject *Sender)
 	chbLoopPlaylist->Checked = tmpSettings.frmMain.loopPlaylist;
 	chbMouseWheelSeekWithoutShift->Checked = tmpSettings.frmMain.mouseWheelSeekWithoutShift;
 
-	chbLogToFile->Checked = tmpSettings.Logging.bLogToFile;
+	chbLogToFile->Checked = tmpSettings.logging.logToFile;
 	cmbMaxUiLogLines->ItemIndex = -1;
 	for (int i=0; i<cmbMaxUiLogLines->Items->Count; i++)
 	{
-		if ((unsigned int)StrToInt(cmbMaxUiLogLines->Items->Strings[i]) >= tmpSettings.Logging.iMaxUiLogLines)
+		if ((unsigned int)StrToInt(cmbMaxUiLogLines->Items->Strings[i]) >= tmpSettings.logging.maxUiLogLines)
 		{
 			cmbMaxUiLogLines->ItemIndex = i;
 			break;
@@ -127,7 +127,7 @@ void __fastcall TfrmSettings::btnApplyClick(TObject *Sender)
 	tmpSettings.frmMain.loopPlaylist = chbLoopPlaylist->Checked;
 	tmpSettings.frmMain.mouseWheelSeekWithoutShift = chbMouseWheelSeekWithoutShift->Checked;
 
-	tmpSettings.Logging.bLogToFile = chbLogToFile->Checked;
+	tmpSettings.logging.logToFile = chbLogToFile->Checked;
 
 	tmpSettings.Mplayer.softVolMax = StrToIntDef(edMplayerSoftVolMax->Text, 200);
 	if (tmpSettings.Mplayer.softVolMax < 50 || tmpSettings.Mplayer.softVolMax > 1000)
@@ -146,6 +146,12 @@ void __fastcall TfrmSettings::btnApplyClick(TObject *Sender)
 		}
 	}
 
+	// the log window changes its own state (filters, view, size, file logging) in appSettings while this
+	// dialog is open - keep those, only the log options edited here come from tmpSettings
+	LogConf logging = appSettings->logging;
+	logging.logToFile = tmpSettings.logging.logToFile;
+	logging.maxUiLogLines = tmpSettings.logging.maxUiLogLines;
+	tmpSettings.logging = logging;
 	*appSettings = tmpSettings;
 	this->Close();	
 }
@@ -177,7 +183,7 @@ void __fastcall TfrmSettings::chbAlwaysOnTopClick(TObject *Sender)
 
 void __fastcall TfrmSettings::cmbMaxUiLogLinesChange(TObject *Sender)
 {
-	tmpSettings.Logging.iMaxUiLogLines = StrToInt(cmbMaxUiLogLines->Text);	
+	tmpSettings.logging.maxUiLogLines = StrToInt(cmbMaxUiLogLines->Text);	
 }
 //---------------------------------------------------------------------------
 

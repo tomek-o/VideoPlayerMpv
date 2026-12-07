@@ -5,7 +5,7 @@
 
 #include "FormTextEditor.h"
 #include "ScEdit.h"
-#include "Log.h"
+#include "logging/Log.h"
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
 #pragma resource "*.dfm"

@@ -8,8 +8,8 @@
 #include "FormAbout.h"
 #include "FormSettings.h"
 #include "HotKeys.h"
-#include "LogUnit.h"
-#include "Log.h"
+#include "logging/FormLog.h"
+#include "logging/Log.h"
 #include "Mpv.h"
 #include "PlaylistEntry.h"
 #include "common/OS.h"
@@ -78,10 +78,7 @@ void __fastcall TfrmMain::FormCreate(TObject *Sender)
 	OnRestore(NULL);
 	if (appSettings.frmMain.bWindowMaximized)
 		this->WindowState = wsMaximized;
-	if (appSettings.Logging.bLogToFile)
-		CLog::Instance()->SetFile(ChangeFileExt(Application->ExeName, ".log").c_str());
-	else
-		CLog::Instance()->SetFile("");
+	UpdateLogConfig();
 	Caption = Application->Title;
 
 	UpdateTrayIcon();
@@ -107,6 +104,18 @@ void __fastcall TfrmMain::actShowAboutExecute(TObject *Sender)
 }
 //---------------------------------------------------------------------------
 
+void TfrmMain::UpdateLogConfig(void)
+{
+	CLog *log = CLog::Instance();
+	if (appSettings.logging.logToFile)
+		log->SetFile(ChangeFileExt(Application->ExeName, ".log").c_str());
+	else
+		log->SetFile("");
+	log->SetFlush(appSettings.logging.flush);
+	log->SetMaxFileSize(appSettings.logging.maxFileSize);
+	log->SetLogRotateCnt(appSettings.logging.logRotate);
+}
+
 void TfrmMain::WriteSettings(void)
 {
 	AnsiString asConfigFile = ChangeFileExt( Application->ExeName, ".cfg" );
@@ -123,6 +132,8 @@ void TfrmMain::WriteSettings(void)
 		appSettings.frmMain.iPosY = this->Top;
 		appSettings.frmMain.iPosX = this->Left;
 	}
+	appSettings.logging.windowWidth = frmLog->Width;
+	appSettings.logging.windowHeight = frmLog->Height;
 	appSettings.Mplayer.softVolLevel = mplayer.getCfg().softVolLevel;
 	appSettings.Write(asConfigFile);
 }
@@ -148,9 +159,10 @@ void TfrmMain::Initialize(void)
 			}
 		}
 
-		frmLog->SetLogLinesLimit(appSettings.Logging.iMaxUiLogLines);		
-		CLog::Instance()->SetLevel(E_LOG_TRACE);
+		frmLog->SetLogLinesLimit(appSettings.logging.maxUiLogLines);		
 		CLog::Instance()->callbackLog = frmLog->OnLog;
+		if (appSettings.logging.showWindowAtStartup)
+			frmLog->Show();
 
 		Settings defaultSettings;
 		ApplySettings(defaultSettings);
@@ -199,7 +211,7 @@ void TfrmMain::Initialize(void)
 		}
 
 		frmMediaBrowser->Focus();
-		LOG("Application started");
+		LOG("Application started\n");
 	}
 }
 //---------------------------------------------------------------------------
@@ -263,6 +275,10 @@ void TfrmMain::ApplySettings(const Settings &prev)
 		RegisterGlobalHotKeys();
 	}
 
+	UpdateLogConfig();
+	frmLog->SetLogLinesLimit(appSettings.logging.maxUiLogLines);
+	if (frmLog->Visible)
+		frmLog->UpdateUi();
 	UpdateTrayIcon();
 }
 
@@ -454,7 +470,7 @@ void TfrmMain::RunScript(int srcType, int srcId, AnsiString filename, bool showL
 
 void TfrmMain::OnAddOutputText(const char* text)
 {
-	LOG("%s", text);
+	LOG("%s\n", text);
 }
 
 void TfrmMain::OnClearOutput(void)
@@ -553,7 +569,7 @@ void TfrmMain::Play(void)
 			int rc = mplayer.play(frmMediaBrowser->GetFullPath(entry->getTarget()), volume, entry->skipOutroLength, entry->mplayerExtraParams);
 			if (rc != 0)
 			{
-				LOG("Failed to start playback (%d)", rc);
+				LOG("Failed to start playback (%d)\n", rc);
 				SetState(STOP);
 				return;
 			}
@@ -1245,7 +1261,7 @@ void __fastcall TfrmMain::tmrResumePlaybackTimer(TObject *Sender)
 	tmrResumePlayback->Enabled = false;
 	if (state == STOP)
 	{
-		LOG("Resuming playback on start");
+		LOG("Resuming playback on start\n");
 		Play();
 	}
 }
@@ -1279,7 +1295,7 @@ void __fastcall TfrmMain::OnRestore(TObject *Sender)
 			TMonitor *monitor = Screen->Monitors[0];
 			if (monitor)
 			{
-				LOG("Moving main window to first monitor");
+				LOG("Moving main window to first monitor\n");
 				Left = monitor->Left + 50;
 				Top = monitor->Top + 50;
 			}

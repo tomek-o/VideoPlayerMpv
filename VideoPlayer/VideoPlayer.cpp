@@ -6,10 +6,10 @@
 USEFORM("hotkeys\FormHotkeys.cpp", frmHotkeys);
 USEFORM("scripting\FormLuaScript.cpp", frmLuaScript);
 USEFORM("ffmpeg\FormFfmpegConvert.cpp", frmFfmpegConvert);
+USEFORM("logging\FormLog.cpp", frmLog);
 USEFORM("FormMain.cpp", frmMain);
 USEFORM("FormSettings.cpp", frmSettings);
 USEFORM("FormAbout.cpp", frmAbout);
-USEFORM("LogUnit.cpp", frmLog);
 USEFORM("FormMediaBrowser.cpp", frmMediaBrowser);
 USEFORM("FormPlaylist.cpp", frmPlaylist);
 USEFORM("FormTextEditor.cpp", frmTextEditor);
@@ -42,8 +42,6 @@ WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		Application->CreateForm(__classid(TfrmIntroOutroSkip), &frmIntroOutroSkip);
 		Application->CreateForm(__classid(TfrmAddUrl), &frmAddUrl);
 		Application->CreateForm(__classid(TfrmFfmpegConvert), &frmFfmpegConvert);
-
-		// initialize also when not showing window (starting minimized to tray)
 		frmMain->Initialize();
 
 		if (!appSettings.gui.showTrayIcon || !appSettings.gui.startMinimizedToTray)

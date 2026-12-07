@@ -8,7 +8,7 @@
 	Usage: TimeCounter tc("SomeName") or with supplied pair of macros.
 */
 
-#include "Log.h"
+#include "logging/Log.h"
 #include <stdio.h>
 
 /** \brief Class that reports it's lifetime when destructed

@@ -4,8 +4,10 @@
 #pragma hdrstop
 
 #include "Playlist.h"
-#include "Log.h"
+#include "logging/Log.h"
+#include "common\Utilities.h"
 #include <algorithm>
+#include <exception>
 #include <fstream>
 #include <json/json.h>
 
@@ -30,7 +32,7 @@ int getFileDetails(char* fileName, uint64_t& usize, AnsiString& timeStamp) {
 
 	LARGE_INTEGER size;
 	if (!GetFileSizeEx(hFile, &size)) {
-		LOG("Failed to read file size for %s", fileName);
+		LOG("Failed to read file size for %s\n", fileName);
 	} else {
 		usize = size.QuadPart;
 	}
@@ -69,7 +71,7 @@ int Playlist::loadFromFile(AnsiString fileName)
 	Json::Value root;   // will contains the root value after parsing.
 	Json::Reader reader;
 
-    LOG("Loading %s...", fileName.c_str());
+    LOG("Loading %s...\n", fileName.c_str());
 
 	try
 	{
@@ -93,12 +95,20 @@ int Playlist::loadFromFile(AnsiString fileName)
 	entries.clear();
 	if (jEntries.type() == Json::arrayValue)
 	{
-		LOG("    %u entries", jEntries.size());
+		LOG("    %u entries\n", jEntries.size());
 		for (unsigned int i=0; i<jEntries.size(); i++)
 		{
 			const Json::Value& jv = jEntries[i];
 			PlaylistEntry entry;
-			entry.fromJson(jv);
+			try
+			{
+				entry.fromJson(jv);
+			}
+			catch (const std::exception &e)
+			{
+				LOG("Skipping invalid playlist entry %u: %s\n", i, e.what());
+				continue;
+			}
 			if (entry.isValid())
 			{
 				entries.push_back(entry);
@@ -126,7 +136,7 @@ int Playlist::loadFromFile(AnsiString fileName)
 			// position is index in filtered list (older playlists)
 			fileWithPosition = filteredEntries[position].entry.fileName;
 			jPlaylist.getAString("fileWithPosition", fileWithPosition);
-			LOG("    last file id = %d, last position: %f s", position, filePosition);
+			LOG("    last file id = %d, last position: %f s\n", position, filePosition);
 		}
 	}
 
@@ -139,7 +149,7 @@ int Playlist::saveToFile(AnsiString fileName)
 	{
 		return 0;
 	}
-	LOG("Saving %s (modified)", fileName.c_str());	
+	LOG("Saving %s (modified)\n", fileName.c_str());	
 
 	Json::Value root;
 	Json::StyledWriter writer("\t");
@@ -162,15 +172,10 @@ int Playlist::saveToFile(AnsiString fileName)
 
 	std::string outputConfig = writer.write( root );
 
-	try
+	if (!WriteFileAtomic(fileName, outputConfig))
 	{
-		std::ofstream ofs(fileName.c_str());
-		ofs << outputConfig;
-		ofs.close();
-	}
-	catch(...)
-	{
-		return 1;
+		LOG("Failed to save %s\n", fileName.c_str());
+		return 1;	// keep modified flag, so the next save attempt retries
 	}
 
 	modified = false;
@@ -301,12 +306,12 @@ void Playlist::removeWithFiles(const std::set<unsigned int>& ids)
 		{
 			if (DeleteFile(getFullPath(entry.fileName)) == false)
 			{
-				LOG("Failed to delete %s", entry.fileName.c_str());
+				LOG("Failed to delete %s\n", entry.fileName.c_str());
 				newEntries.push_back(entry);
 			}
 			else
 			{
-            	LOG("Deleted %s", entry.fileName.c_str());
+            	LOG("Deleted %s\n", entry.fileName.c_str());
 			}
 		}
 	}

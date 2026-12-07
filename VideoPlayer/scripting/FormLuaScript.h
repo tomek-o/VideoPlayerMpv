@@ -73,6 +73,7 @@ private:	// User declarations
 	AnsiString asCurrentFile;
 	bool modified;
 	void SetTitle(AnsiString filename, bool modified);
+	bool SaveTextToFile(AnsiString fileName);
 	void AddMruItem(AnsiString filename);
 	void UpdateMruMenu(void);
 	void __fastcall MruClick(TObject *Sender);

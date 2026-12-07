@@ -192,5 +192,9 @@ Version 3.5
 - FIXED: "Add remaining files from last folder" and "Add file(s)" dialog did not handle relative paths and URL as last entry; files already in playlist (relative paths, different letter case) were added again; uppercase extensions were ignored
 - playlist names are checked for empty value and characters not allowed in file names
 - playlist name duplicate check on rename is case-insensitive
+
+Version 0.3.6
+- added file conversion function, using external ffmpeg.exe
+- updated common/jsoncpp/logging to match latest turbocpp_template
 */
 

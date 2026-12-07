@@ -5,6 +5,7 @@
 
 #include "Settings.h"
 #include "common\KeybKeys.h"
+#include "common\Utilities.h"
 #include <algorithm>
 #include <fstream>
 #include <json/json.h>
@@ -23,6 +24,7 @@ inline void strncpyz(char* dst, const char* src, int dstsize) {
 Settings::_gui::_gui(void):
 	scalingPct(SCALING_DEF),
 	showTrayIcon(true),
+	startMinimizedToTray(false),
 	showTrayBalloonOnPlayStart(false)
 {
 }
@@ -48,6 +50,7 @@ void Settings::_gui::toJson(Json::Value &jv) const
 
 void Settings::SetDefault(void)
 {
+	gui = _gui();
 	frmMain.iWidth = 562;
 	frmMain.iHeight = 320;
 	frmMain.iPosX = 30;
@@ -65,10 +68,7 @@ void Settings::SetDefault(void)
 	frmMain.resumePlaybackOnStart = false;
 	frmMain.mouseWheelSeekWithoutShift = false;	
 
-	Logging.bLogToFile = false;
-	Logging.bFlush = false;
-	Logging.iMaxFileSize = Settings::_Logging::DEF_MAX_FILE_SIZE;
-	Logging.iMaxUiLogLines = 5000;
+	logging = LogConf();
 
 	{
 		hotKeyConf.clear();
@@ -274,15 +274,24 @@ int Settings::Read(AnsiString asFileName)
 	frmMainJson.getBool("ResumePlaybackOnStart", frmMain.resumePlaybackOnStart);
 	frmMainJson.getBool("MouseWheelSeekWithoutShift", frmMain.mouseWheelSeekWithoutShift);
 
-	const Json::Value &LoggingJson = root["Logging"];
-	Logging.bLogToFile = LoggingJson.get("LogToFile", false).asBool();
-	Logging.bFlush = LoggingJson.get("Flush", Logging.bFlush).asBool();
-	Logging.iMaxFileSize = LoggingJson.get("MaxFileSize", Logging.iMaxFileSize).asInt();
-	if (Logging.iMaxFileSize < Settings::_Logging::MIN_MAX_FILE_SIZE || Logging.iMaxFileSize > Settings::_Logging::MIN_MAX_FILE_SIZE)
+	const Json::Value &jLogging = root["logging"];
+	if (jLogging.type() == Json::objectValue)
 	{
-		Logging.iMaxFileSize = Settings::_Logging::DEF_MAX_FILE_SIZE;
+		logging.fromJson(jLogging);
 	}
-	Logging.iMaxUiLogLines = LoggingJson.get("MaxUiLogLines", 5000).asInt();
+	else
+	{
+		// settings written before the log window port: "Logging" object
+		const Json::Value &jLegacy = root["Logging"];
+		if (jLegacy.type() == Json::objectValue)
+		{
+			jLegacy.getBool("LogToFile", logging.logToFile);
+			jLegacy.getBool("Flush", logging.flush);
+			jLegacy.getIntInRange("MaxFileSize", logging.maxFileSize, LogConf::MIN_MAX_FILE_SIZE, LogConf::MAX_MAX_FILE_SIZE);
+			jLegacy.getUIntInRange("LogRotate", logging.logRotate, 0, LogConf::MAX_LOGROTATE);
+			jLegacy.getUIntInRange("MaxUiLogLines", logging.maxUiLogLines, LogConf::MIN_MAX_UI_LOG_LINES, LogConf::MAX_MAX_UI_LOG_LINES);
+		}
+	}
 
 	{
 		const Json::Value &jv = root["Mplayer"];
@@ -389,13 +398,7 @@ int Settings::Write(AnsiString asFileName)
 		jv["MouseWheelSeekWithoutShift"] = frmMain.mouseWheelSeekWithoutShift;
 	}
 
-	{
-		Json::Value &jv = root["Logging"];
-		jv["LogToFile"] = Logging.bLogToFile;
-		jv["Flush"] = Logging.bFlush;
-		jv["MaxFileSize"] = Logging.iMaxFileSize;
-		jv["MaxUiLogLines"] = Logging.iMaxUiLogLines;
-	}
+	logging.toJson(root["logging"]);
 
 	{
 		Json::Value &jv = root["Mplayer"];
@@ -444,15 +447,9 @@ int Settings::Write(AnsiString asFileName)
 
 	std::string outputConfig = writer.write( root );
 
-	try
+	if (!WriteFileAtomic(asFileName, outputConfig))
 	{
-		std::ofstream ofs(asFileName.c_str());
-		ofs << outputConfig;
-		ofs.close();
-	}
-	catch(...)
-	{
-    	return 1;
+		return 1;
 	}
 
 	return 0;

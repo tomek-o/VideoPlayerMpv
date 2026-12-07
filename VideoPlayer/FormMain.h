@@ -122,6 +122,7 @@ private:	// User declarations
 	void __fastcall OnTrayIconLeftBtnDown(TObject *Sender);
 	void ToggleVisibility(void);
 	void UpdateTrayIcon(void);
+	void UpdateLogConfig(void);
 
 	void __fastcall WMPowerBroadcast(TMessage &Msg);
 	void __fastcall OnRestore(TObject *Sender);

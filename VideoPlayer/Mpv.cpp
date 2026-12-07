@@ -6,7 +6,7 @@
 */
 
 #include "Mpv.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include <mpv/client.h>
 #include <SysUtils.hpp>
 #include <math.h>
@@ -78,7 +78,7 @@ int MPlayer::play(AnsiString filename, int softVolLevel, unsigned int skipOutroL
 		mpvCreate();
 	if (mpv == NULL)
 		return -1;
-	LOG("play %s", filename.c_str());
+	LOG("play %s\n", filename.c_str());
 
 	mediaInfo.videoBitrateKnown = false;
 	mediaInfo.audioBitrateKnown = false;
@@ -116,11 +116,11 @@ int MPlayer::pause(bool state)
 		return -1;
 	int status;
 	int32_t flag = state;
-	LOG("pause: %d", flag);
+	LOG("pause: %d\n", flag);
 	status = mpv_set_property(mpv, "pause", MPV_FORMAT_FLAG, &flag);
 	if (status != 0)
 	{
-		LOG("pause: error: %d %s", status, mpv_error_string(status));
+		LOG("pause: error: %d %s\n", status, mpv_error_string(status));
 	}
 	return status;
 }
@@ -129,7 +129,7 @@ int MPlayer::frameStep(void)
 {
 	if (mpv == NULL)
 		return -1;
-	LOG("frame-step");
+	LOG("frame-step\n");
     const char *cmd[] = { "frame-step", NULL };
 	return mpv_command(mpv, cmd);
 }
@@ -138,7 +138,7 @@ int MPlayer::seekRelative(int seconds)
 {
 	if (mpv == NULL)
 		return -1;
-	LOG("seekRelative %d", seconds);
+	LOG("seekRelative %d\n", seconds);
 	AnsiString secondsStr = seconds;
 	const char *cmd[] = { "seek", secondsStr.c_str(), "relative", NULL };
 	return mpv_command(mpv, cmd);
@@ -150,7 +150,7 @@ int MPlayer::seekAbsolute(double seconds)
 		return -1;
 	if (!fileStarted)
 	{
-		LOG("Delaying seekAbsolute to %.1f", seconds);
+		LOG("Delaying seekAbsolute to %.1f\n", seconds);
 		absoluteSeekRequested = seconds;
 		return 0;
 	}
@@ -162,7 +162,7 @@ int MPlayer::seekAbsolute(double seconds)
 			return -1;
 		}
 	}
-	LOG("seekAbsolute to %.1f", seconds);
+	LOG("seekAbsolute to %.1f\n", seconds);
 	absoluteSeekRequested = -1;
 	AnsiString msg;
 	msg.sprintf("%f", seconds);
@@ -177,7 +177,7 @@ int MPlayer::setOsdLevel(int level)
 		return -1;
 	int64_t val = level;
 	if (mpv_set_property(mpv, "osd-level", MPV_FORMAT_INT64, &val) < 0) {
-		LOG("failed to set mpv osd level");
+		LOG("failed to set mpv osd level\n");
 		return -2;
 	}
 	return 0;
@@ -194,7 +194,7 @@ int MPlayer::changeVolume(int delta)
 
 	int64_t val = cfg.softVolLevel;
 	if (mpv_set_property(mpv, "volume", MPV_FORMAT_INT64, &val) < 0) {
-		LOG("failed to set mpv volume");
+		LOG("failed to set mpv volume\n");
 		return -2;
 	}
 	return 0;
@@ -210,7 +210,7 @@ int MPlayer::changeVolumeAbs(int val)
 	AnsiString msg;
 	int64_t val64 = cfg.softVolLevel;
 	if (mpv_set_property(mpv, "volume", MPV_FORMAT_INT64, &val64) < 0) {
-		LOG("failed to set mpv volume");
+		LOG("failed to set mpv volume\n");
 		return -2;
 	}
 	return 0;
@@ -232,7 +232,7 @@ int MPlayer::setSubVisibility(bool state)
 		return -1;
 	int val = state ? 1 : 0;
 	if (mpv_set_property(mpv, "sub-visibility", MPV_FORMAT_FLAG, &val) < 0) {
-		LOG("failed to set mpv sub-visibility");
+		LOG("failed to set mpv sub-visibility\n");
 		return -1;
 	}
 	return 0;
@@ -244,10 +244,10 @@ int MPlayer::stop(bool useCallback)
 		return -1;
 	if (fileStarted == false)
 	{
-		LOG("stop: file not started");
+		LOG("stop: file not started\n");
 		return -1;
 	}
-	LOG("Stopping");
+	LOG("Stopping\n");
 	useStopCallback = useCallback;
 	const char *cmd[] = { "stop", NULL };
 	int status = mpv_command(mpv, cmd);
@@ -258,7 +258,7 @@ int MPlayer::stop(bool useCallback)
 		Sleep(20);
 		if (++cnt > 500)
 		{
-			LOG("Timed out stopping...");
+			LOG("Timed out stopping...\n");
 			return -3;
 		}
 	}
@@ -279,7 +279,7 @@ void MPlayer::onMpvEvent(const mpv_event &e)
 {
 	if (e.event_id != MPV_EVENT_LOG_MESSAGE && e.event_id != MPV_EVENT_PROPERTY_CHANGE)
 	{
-		LOG("Event: id = %d (%s)", static_cast<int>(e.event_id), mpv_event_name(e.event_id));
+		LOG("Event: id = %d (%s)\n", static_cast<int>(e.event_id), mpv_event_name(e.event_id));
 	}
 	switch (e.event_id)
 	{
@@ -295,7 +295,7 @@ void MPlayer::onMpvEvent(const mpv_event &e)
 			strcmp(prop->name, "audio-bitrate") &&
 			strcmp(prop->name, "volume")
 			) {
-			LOG("Event: id = %d (%s: %s)", static_cast<int>(e.event_id), mpv_event_name(e.event_id), prop->name);
+			LOG("Event: id = %d (%s: %s)\n", static_cast<int>(e.event_id), mpv_event_name(e.event_id), prop->name);
 		}
         if (strcmp(prop->name, "media-title") == 0) {
             char *data = NULL;
@@ -358,7 +358,7 @@ void MPlayer::onMpvEvent(const mpv_event &e)
 				filePositionValid = true;
 				if (skipOutroLength > 0 && fileLengthValid && !outroSkipRequested) {
 					if (filePosition + skipOutroLength >= fileLength) {
-                        LOG("Skipping outro");
+                        LOG("Skipping outro\n");
 						// non-blocking: blocking stop() would process events recursively from inside event handler;
 						// END_FILE with outroSkipRequested set starts next file
 						outroSkipRequested = true;
@@ -370,11 +370,11 @@ void MPlayer::onMpvEvent(const mpv_event &e)
 		} else if (strcmp(prop->name, "volume") == 0) {
 			double data = 0;
 			if (mpv_get_property(mpv, prop->name, MPV_FORMAT_DOUBLE, &data) == 0) {
-				LOG("volume = %d", static_cast<int>(data));
+				LOG("volume = %d\n", static_cast<int>(data));
 			}
 		} else if (strcmp(prop->name, "pause") == 0) {
 			bool state = (bool)*(unsigned*)prop->data;
-			LOG("pause state changed to %s", state?"true":"false");
+			LOG("pause state changed to %s\n", state?"true":"false");
 		}
         break;
 	}
@@ -413,7 +413,7 @@ int MPlayer::mpvCreate(void)
 	
 	mpv = mpv_create();
 	if (!mpv) {
-		LOG("failed to create mpv instance");
+		LOG("failed to create mpv instance\n");
 		return -1;
 	}
 
@@ -421,13 +421,13 @@ int MPlayer::mpvCreate(void)
 
 	int64_t wid = reinterpret_cast<int64_t>(parent);
 	if (mpv_set_property(mpv, "wid", MPV_FORMAT_INT64, &wid) < 0) {
-		LOG("failed to set mpv wid");
+		LOG("failed to set mpv wid\n");
 		mpvDestroy();
 		return -2;
 	}
 
 	if (mpv_initialize(mpv) < 0) {
-		LOG("failed to initialize mpv");
+		LOG("failed to initialize mpv\n");
 		mpvDestroy();
 		return -3;
 	}
@@ -435,7 +435,7 @@ int MPlayer::mpvCreate(void)
 	{
 		int64_t val = 1;
 		if (mpv_set_property(mpv, "osd-level", MPV_FORMAT_INT64, &val) < 0) {
-			LOG("failed to set mpv osd level");
+			LOG("failed to set mpv osd level\n");
 			return -2;
 		}
 	}
@@ -443,9 +443,9 @@ int MPlayer::mpvCreate(void)
 	{
 		int val = 1;
 		if (mpv_set_property(mpv, "osd-bar", MPV_FORMAT_FLAG, &val) < 0) {
-			LOG("failed to set mpv osd-bar");
+			LOG("failed to set mpv osd-bar\n");
 		} else {
-        	LOG("mpv osd-bar enabled");
+        	LOG("mpv osd-bar enabled\n");
 		}
 	}
 #if 0
@@ -453,9 +453,9 @@ int MPlayer::mpvCreate(void)
         // subtitle track id
 		int val = 1;
 		if (mpv_set_property(mpv, "sid", MPV_FORMAT_INT64, &val) < 0) {
-			LOG("failed to set mpv sid");
+			LOG("failed to set mpv sid\n");
 		} else {
-			LOG("mpv sid set");
+			LOG("mpv sid set\n");
 		}
 	}
 #endif
@@ -489,9 +489,9 @@ void MPlayer::applyConfiguration(void)
 	{
 		int64_t val = cfg.softVolMax;
 		if (mpv_set_property(mpv, "volume-max", MPV_FORMAT_INT64, &val) < 0) {
-			LOG("failed to set mpv volume-max");
+			LOG("failed to set mpv volume-max\n");
 		} else {
-			LOG("mpv volume-max set to %d", cfg.softVolMax);
+			LOG("mpv volume-max set to %d\n", cfg.softVolMax);
 		}
 	}
 
@@ -526,10 +526,10 @@ int MPlayer::setProperty(AnsiString name, AnsiString value)
 		return -1;
 	const char* val = value.c_str();
 	if (mpv_set_property(mpv, name.c_str(), MPV_FORMAT_STRING, &val) < 0) {
-		LOG("failed to set mpv %s to %s", name.c_str(), val);
+		LOG("failed to set mpv %s to %s\n", name.c_str(), val);
 		return -1;
 	} else {
-		LOG("mpv property %s set to %s", name.c_str(), val);
+		LOG("mpv property %s set to %s\n", name.c_str(), val);
 		return 0;
 	}
 }

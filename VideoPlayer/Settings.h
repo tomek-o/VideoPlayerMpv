@@ -9,6 +9,7 @@
 #include "HotKeyConf.h"
 #include "Mru.h"
 #include "FfmpegConvertConf.h"
+#include "logging/LogConf.h"
 #include <list>
 #include <set>
 
@@ -57,20 +58,7 @@ public:
 		bool resumePlaybackOnStart;
 		bool mouseWheelSeekWithoutShift;	///< swap mouse wheel actions: seek without Shift, volume with Shift
 	} frmMain;
-	struct _Logging
-	{
-		bool bLogToFile;
-		bool bFlush;
-		enum {
-			MIN_MAX_FILE_SIZE = 0,
-			MAX_MAX_FILE_SIZE = 1000*1024*1024
-		};
-		enum {
-            DEF_MAX_FILE_SIZE = 10*1024*1024
-        };
-		int iMaxFileSize;
-		unsigned int iMaxUiLogLines;
-	} Logging;
+	LogConf logging;
 	struct _Mplayer
 	{
 		int softVolLevel;

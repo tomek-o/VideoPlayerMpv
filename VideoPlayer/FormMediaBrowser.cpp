@@ -5,7 +5,7 @@
 
 #include "FormMediaBrowser.h"
 #include "FormPlaylist.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include "Settings.h"
 #include <SysUtils.hpp>
 #include <shellapi.h>
@@ -72,26 +72,17 @@ int ItemAtPos(HWND ControlHandle, int X, int Y)
 //
 AnsiString appendDirectory(AnsiString path, AnsiString newDir)
 {
-	char drillIntoPath[MAXPATH];
-	char drive[MAXDRIVE];
-	char dir[MAXDIR];
-	char file[MAXFILE];
-	char ext[MAXEXT];
-
-	fnsplit(path.c_str(),drive,dir,file,ext);
-
-	strcat(dir, newDir.c_str());
-
-	fnmerge(drillIntoPath,drive,dir,file,ext);
-
-	return(AnsiString(drillIntoPath));
+	// AnsiString operations instead of fnsplit/fnmerge: their fixed-size buffers (MAXDIR)
+	// overflow on long paths
+	AnsiString dir = ExtractFilePath(path);	// includes drive and trailing delimiter
+	return dir + newDir + "\\" + ExtractFileName(path);
 }
 
 void AddSourceDir(std::vector<AnsiString> &ret, AnsiString path, AnsiString rootPath)
 {
     int iAttributes = faAnyFile;
 	Sysutils::TSearchRec sr;
-	LOG("Add source directory: %s, root path %s", path.c_str(), rootPath.c_str());
+	LOG("Add source directory: %s, root path %s\n", path.c_str(), rootPath.c_str());
     if (FindFirst(path, iAttributes, sr) == 0)
     {
         do
@@ -153,7 +144,7 @@ __fastcall TfrmMediaBrowser::TfrmMediaBrowser(TComponent* Owner)
 	{
 		if (CreateDir(GetPlaylistsDir()) == false)
 		{
-        	LOG("Failed to create directory: %s", GetPlaylistsDir().c_str());
+        	LOG("Failed to create directory: %s\n", GetPlaylistsDir().c_str());
 		}
 	}
 	//LoadPlaylists();
@@ -191,7 +182,7 @@ void TfrmMediaBrowser::LoadPlaylists(void)
 	AnsiString dir = GetPlaylistsDir();
 	if (dir[dir.Length()] != '\\')
 		dir += "\\";	
-	LOG("Loading playlists from %s...", dir.c_str());
+	LOG("Loading playlists from %s...\n", dir.c_str());
 
 	WIN32_FIND_DATA file;
 	AnsiString asSrchPath = dir + "*." + PLAYLIST_EXTENSION;
@@ -423,7 +414,7 @@ void __fastcall TfrmMediaBrowser::miRenamePlaylistClick(TObject *Sender)
 {
 	if (mouseDownTabIndex < 0)
 	{
-		LOG("Rename playlist failed: tabIndex = %d", mouseDownTabIndex);
+		LOG("Rename playlist failed: tabIndex = %d\n", mouseDownTabIndex);
 		return;
 	}
 	if (isDefaultPlaylist(getPlaylist(tabIndexToPlaylistId(mouseDownTabIndex))))
@@ -490,7 +481,7 @@ void __fastcall TfrmMediaBrowser::miDeletePlaylistClick(TObject *Sender)
 {
 	if (mouseDownTabIndex < 0)
 	{
-        LOG("Delete playlist failed: tabIndex = %d", mouseDownTabIndex);
+        LOG("Delete playlist failed: tabIndex = %d\n", mouseDownTabIndex);
 		return;
 	}
 	if (isDefaultPlaylist(getPlaylist(tabIndexToPlaylistId(mouseDownTabIndex))))
@@ -696,7 +687,7 @@ void __fastcall TfrmMediaBrowser::pcSourceChange(TObject *Sender)
 		int rc = frm->load();
 		if (rc != 0)
 		{
-			LOG("Error %d loading playlist from %s", rc, frm->getFileName().c_str());
+			LOG("Error %d loading playlist from %s\n", rc, frm->getFileName().c_str());
 		}
 		appSettings.mediaBrowser.asLastPlaylist = ExtractFileName(frm->getFileName());
 	}
@@ -707,7 +698,7 @@ void __fastcall TfrmMediaBrowser::miHidePlaylistClick(TObject *Sender)
 {
 	if (mouseDownTabIndex < 0)
 	{
-		LOG("Hide playlist failed: tabIndex = %d", mouseDownTabIndex);
+		LOG("Hide playlist failed: tabIndex = %d\n", mouseDownTabIndex);
 		return;
 	}
 	if (isDefaultPlaylist(getPlaylist(tabIndexToPlaylistId(mouseDownTabIndex))))

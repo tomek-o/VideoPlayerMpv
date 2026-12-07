@@ -4,7 +4,7 @@
 #pragma hdrstop
 
 #include "PlaylistEntry.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include <json/json.h>
 #include <SysUtils.hpp>
 
@@ -24,7 +24,10 @@ void PlaylistEntry::fromJson(const Json::Value &jv)
 	jv.getAString("fileName", fileName);
 	jv.getAString("url", url);
 	jv.getAString("name", name);
-	size = jv.get("size", size).asUInt64();
+	// jsoncpp throws from asUInt64() for negative numbers, so only read valid values
+	const Json::Value &jSize = jv["size"];
+	if (jSize.type() == Json::uintValue || (jSize.type() == Json::intValue && jSize.asInt64() >= 0))
+		size = jSize.asUInt64();
 	jv.getAString("timeStamp", timeStamp);
 	jv.getBool("mark", mark);
 	jv.getDouble("length", length);

@@ -11,7 +11,7 @@
 #include "common/BtnController.h"
 #include "LuaExamples.h"
 #include "Settings.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include <memory>
 #include <stdio.h>
 //---------------------------------------------------------------------------
@@ -132,9 +132,13 @@ void TfrmLuaScript::AddOutputText(const char* text)
 	{
 		return;
 	}
+	enum { MAX_OUTPUT_LINES = 2000 };
 	AnsiString asText = AdjustLineBreaks(text);
-	redOutput->Text = redOutput->Text + asText;
-	redOutput->SelStart = redOutput->GetTextLen();
+	redOutput->SelStart = GetWindowTextLength(redOutput->Handle);
+	redOutput->SelText = asText;
+	while (redOutput->Lines->Count > MAX_OUTPUT_LINES)
+		redOutput->Lines->Delete(0);
+	redOutput->SelStart = GetWindowTextLength(redOutput->Handle);
 	redOutput->Perform( EM_SCROLLCARET, 0 , 0 );
 }
 
@@ -265,18 +269,16 @@ void __fastcall TfrmLuaScript::actFileSaveExecute(TObject *Sender)
 {
 	if (ExtractFileDir(asCurrentFile) != "")
 	{
-		TStrings *strings = new TStringList();
-		strings->Text = frmEditor->GetText();
-		strings->SaveToFile(asCurrentFile);
-		delete strings;
-		//frmJsonEditor->ClearFileChangedFlag();
-		modified = false;
-		SetTitle(asCurrentFile, modified);
+		if (SaveTextToFile(asCurrentFile))
+		{
+			modified = false;
+			SetTitle(asCurrentFile, modified);
+		}
 	}
 	else
 	{
 		actFileSaveAsExecute(Sender);
-	}	
+	}
 }
 //---------------------------------------------------------------------------
 
@@ -306,16 +308,32 @@ void __fastcall TfrmLuaScript::actFileSaveAsExecute(TObject *Sender)
 				return;
 			}
 		}
+		if (!SaveTextToFile(asFileName))
+			return;
 		AddMruItem(asFileName);
 		asCurrentFile = asFileName;
-		TStrings *strings = new TStringList();
-		strings->Text = frmEditor->GetText();
-		strings->SaveToFile(asFileName);
-		delete strings;
-		//frmJsonEditor->ClearFileChangedFlag();
 		modified = false;
 		SetTitle(asCurrentFile, modified);
 	}
+}
+
+/** Writes the editor text to fileName. On failure shows a message and returns false,
+    so the caller keeps the unsaved state */
+bool TfrmLuaScript::SaveTextToFile(AnsiString fileName)
+{
+	std::auto_ptr<TStrings> strings(new TStringList());
+	strings->Text = frmEditor->GetText();
+	try
+	{
+		strings->SaveToFile(fileName);
+	}
+	catch (Exception &e)
+	{
+		AnsiString msg = "Failed to save file:\n" + fileName + "\n\n" + e.Message;
+		MessageBox(this->Handle, msg.c_str(), this->Caption.c_str(), MB_ICONEXCLAMATION);
+		return false;
+	}
+	return true;
 }
 
 void TfrmLuaScript::SetTitle(AnsiString filename, bool modified)

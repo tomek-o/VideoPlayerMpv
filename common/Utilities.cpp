@@ -5,6 +5,7 @@
 
 #include "Utilities.h"
 #include <stdio.h>
+#include <fstream>
 
 //---------------------------------------------------------------------------
 
@@ -97,3 +98,25 @@ int GetFileWriteTime(AnsiString name, FILETIME *ftWrite)
 	return status;
 }
 
+bool WriteFileAtomic(AnsiString fileName, const std::string &content)
+{
+	AnsiString tmpName = fileName + ".tmp";
+	{
+		std::ofstream ofs(tmpName.c_str());
+		if (!ofs)
+			return false;
+		ofs << content;
+		ofs.close();
+		if (ofs.fail())
+		{
+			DeleteFile(tmpName.c_str());
+			return false;
+		}
+	}
+	if (!MoveFileEx(tmpName.c_str(), fileName.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		DeleteFile(tmpName.c_str());
+		return false;
+	}
+	return true;
+}

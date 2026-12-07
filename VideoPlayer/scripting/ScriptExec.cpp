@@ -4,7 +4,7 @@
 #pragma hdrstop
 
 #include "ScriptExec.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include "LuaState.h"
 #include "lua.hpp"
 #include "common/Mutex.h"

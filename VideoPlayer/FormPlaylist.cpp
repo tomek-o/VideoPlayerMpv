@@ -7,7 +7,7 @@
 #include "FormIntroOutroSkip.h"
 #include "FormAddUrl.h"
 #include "FormFfmpegConvert.h"
-#include "Log.h"
+#include "logging/Log.h"
 #include "Settings.h"
 //---------------------------------------------------------------------------
 #pragma package(smart_init)
@@ -1016,7 +1016,7 @@ void TfrmPlaylist::convertPaths(const std::set<unsigned int>& ids, bool relative
 		count = playlist.makePathsRelative(ids);
 	else
 		count = playlist.makePathsAbsolute(ids);
-	LOG("%s: converted %d path(s) to %s", fileName.c_str(), count, relative ? "relative" : "absolute");
+	LOG("%s: converted %d path(s) to %s\n", fileName.c_str(), count, relative ? "relative" : "absolute");
 	update();
 }
 
