@@ -196,5 +196,12 @@ Version 3.5
 Version 0.3.6
 - added file conversion function, using external ffmpeg.exe
 - updated common/jsoncpp/logging to match latest turbocpp_template
+- FIXED: "Remove duplicates" removed all URL entries except the first one; "Mark duplicates by size" ignored URLs and treated missing files (size 0) as duplicates of each other
+- FIXED: duplicate detection did not recognize the same file stored as relative and absolute path, or with different letter case
+- FIXED: editing URL entry during playback could modify wrong entry
+- FIXED: damaged playlist file was overwritten on save - copy is kept as *.bad
+- FIXED: playlist time stamp was not converted to local time; size and time stamp were not read for files opened by other programs
+- FIXED: "Delete files" and rename of entries with relative path could affect a file in the working directory; deleting URL entry did not remove it from the list
+- FIXED: invalid "position" value in playlist file caused exception when loading the playlist
 */
 

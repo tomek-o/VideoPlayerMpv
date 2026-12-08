@@ -25,7 +25,7 @@ int getFileDetails(char* fileName, uint64_t& usize, AnsiString& timeStamp) {
 	timeStamp = "";
 
 	/* Gets the size of the file passed in fileName */
-	HANDLE hFile = CreateFile(fileName, GENERIC_READ, FILE_SHARE_READ , NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	HANDLE hFile = CreateFile(fileName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE) {
 		return -1;
 	}
@@ -45,8 +45,9 @@ int getFileDetails(char* fileName, uint64_t& usize, AnsiString& timeStamp) {
 	else
 	{
 		SYSTEMTIME st;
-		FileTimeToLocalFileTime( &ftWrite, &ftWrite );
-		FileTimeToSystemTime( &ftWrite, &st );
+		FILETIME ftLocal = ftWrite;
+		FileTimeToLocalFileTime( &ftWrite, &ftLocal );	// input and output must be different objects
+		FileTimeToSystemTime( &ftLocal, &st );
 		timeStamp.sprintf("%04d.%02d.%02d %02d:%02d:%02d",
 			st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond
 			);
@@ -120,7 +121,16 @@ int Playlist::loadFromFile(AnsiString fileName)
 
 	filter(filterText);
 
-	position = jPlaylist.get("position", position).asInt();
+	try
+	{
+		jPlaylist.getIntInRange("position", position, -1, 1000000000);
+	}
+	catch (const std::exception &e)
+	{
+		// jsoncpp helpers still throw on values of wrong type (e.g. string instead of number)
+		LOG("Invalid playlist position: %s\n", e.what());
+		position = -1;
+	}
 	if (position < 0 || position >= static_cast<int>(filteredEntries.size()))
 	{
 		position = -1;
@@ -129,14 +139,23 @@ int Playlist::loadFromFile(AnsiString fileName)
 	}
 	else
 	{
-		jPlaylist.getDouble("filePosition", filePosition);
-		if (filePosition >= 0)
+		try
 		{
-			// file name stored explicitly - not affected by filter/sorting/path conversion;
-			// position is index in filtered list (older playlists)
-			fileWithPosition = filteredEntries[position].entry.fileName;
-			jPlaylist.getAString("fileWithPosition", fileWithPosition);
-			LOG("    last file id = %d, last position: %f s\n", position, filePosition);
+			jPlaylist.getDouble("filePosition", filePosition);
+			if (filePosition >= 0)
+			{
+				// file name stored explicitly - not affected by filter/sorting/path conversion;
+				// position is index in filtered list (older playlists)
+				fileWithPosition = filteredEntries[position].entry.fileName;
+				jPlaylist.getAString("fileWithPosition", fileWithPosition);
+				LOG("    last file id = %d, last position: %f s\n", position, filePosition);
+			}
+		}
+		catch (const std::exception &e)
+		{
+			LOG("Invalid playlist file position: %s\n", e.what());
+			filePosition = -1;
+			fileWithPosition = "";
 		}
 	}
 
@@ -248,6 +267,42 @@ void Playlist::add(const std::vector<AnsiString>& fileNames)
 	modified = true;
 }
 
+int Playlist::fileReplaced(const AnsiString &oldFullPath, const AnsiString &newFullPath)
+{
+	int count = 0;
+	AnsiString newExt = ExtractFileExt(newFullPath);
+	for (unsigned int i=0; i<entries.size(); i++)
+	{
+		PlaylistEntry& entry = entries[i];
+		if (entry.fileName == "")
+			continue;
+		// toAbsolute() instead of getFullPath(): the old file no longer exists, so getFullPath() would not resolve relative path
+		if (!SameFileName(toAbsolute(entry.fileName), oldFullPath) &&
+			!SameFileName(getFullPath(entry.fileName), oldFullPath))
+			continue;
+		AnsiString oldName = entry.fileName;
+		if (!SameText(ExtractFileExt(oldName), newExt))
+		{
+			entry.fileName = ChangeFileExt(oldName, newExt);
+		}
+		if (fileWithPosition == oldName)
+		{
+			fileWithPosition = entry.fileName;
+		}
+		getFileDetails(getFullPath(entry.fileName).c_str(), entry.size, entry.timeStamp);
+		entry.length = -1.0;
+		entry.bitrateVideoMin = entry.bitrateVideoMax = PlaylistEntry::BITRATE_DEFAULT;
+		entry.bitrateAudioMin = entry.bitrateAudioMax = PlaylistEntry::BITRATE_DEFAULT;
+		count++;
+	}
+	if (count)
+	{
+		filter(filterText);
+		modified = true;
+	}
+	return count;
+}
+
 void Playlist::addEntries(const std::vector<PlaylistEntry>& newEntries)
 {
 	entries.insert(entries.end(), newEntries.begin(), newEntries.end());
@@ -304,7 +359,12 @@ void Playlist::removeWithFiles(const std::set<unsigned int>& ids)
 		}
 		else
 		{
-			if (DeleteFile(getFullPath(entry.fileName)) == false)
+			if (entry.fileName == "")
+			{
+				// URL entry - no file to delete, just remove from the list
+				LOG("Removed URL entry %s\n", entry.url.c_str());
+			}
+			else if (DeleteFile(getFileOpPath(entry.fileName)) == false)
 			{
 				LOG("Failed to delete %s\n", entry.fileName.c_str());
 				newEntries.push_back(entry);
@@ -328,9 +388,10 @@ void Playlist::removeDuplicates(void)
 	for (unsigned int i=0; i<entries.size(); i++)
 	{
 		const PlaylistEntry& entry = entries[i];
-		if (filenames.find(entry.fileName) == filenames.end())
+		AnsiString key = duplicateKey(entry);
+		if (filenames.find(key) == filenames.end())
 		{
-			filenames.insert(entry.fileName);
+			filenames.insert(key);
 			newEntries.push_back(entry);
 		}
 	}
@@ -371,6 +432,21 @@ AnsiString Playlist::toAbsolute(const AnsiString &path) const
 	if (path == "" || baseDir == "" || isAbsolutePath(path))
 		return path;
 	return ExpandFileName(IncludeTrailingPathDelimiter(baseDir) + path);
+}
+
+AnsiString Playlist::duplicateKey(const PlaylistEntry &entry) const
+{
+	if (entry.fileName == "")
+		return "URL:" + entry.url;
+	return "FILE:" + UpperCase(ExpandFileName(getFullPath(entry.fileName)));
+}
+
+AnsiString Playlist::getFileOpPath(const AnsiString &path) const
+{
+	AnsiString full = getFullPath(path);
+	if (!isAbsolutePath(full))
+		full = toAbsolute(full);
+	return full;
 }
 
 AnsiString Playlist::getFullPath(const AnsiString &path) const
@@ -435,7 +511,7 @@ int Playlist::makePathsAbsolute(const std::set<unsigned int>& ids)
 int Playlist::rename(unsigned int id, AnsiString newFileName)
 {
 	PlaylistEntry& entry = entries[id];
-	if (RenameFile(getFullPath(entry.fileName), toAbsolute(newFileName)) == false)
+	if (RenameFile(getFileOpPath(entry.fileName), toAbsolute(newFileName)) == false)
 	{
 		return -1;
 	}
@@ -693,9 +769,13 @@ void Playlist::markDuplicatesBySize(void)
 	for (unsigned int i=0; i<entries.size(); i++)
 	{
 		const PlaylistEntry& entry = entries[i];
-		if (filenames.find(entry.fileName) == filenames.end())
+		// URL entries and files without known size (missing/not checked) cannot be compared by size
+		if (entry.fileName == "" || entry.size == 0)
+			continue;
+		AnsiString key = duplicateKey(entry);
+		if (filenames.find(key) == filenames.end())
 		{
-			filenames.insert(entry.fileName);
+			filenames.insert(key);
 			FilteredPlaylistEntry fe;
 			fe.id = i;
 			fe.entry = entry;

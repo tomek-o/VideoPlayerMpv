@@ -63,6 +63,8 @@ AnsiString NormalizeCommandText(const AnsiString &text)
 __fastcall TfrmFfmpegConvert::TfrmFfmpegConvert(TComponent* Owner)
 	: TForm(Owner),
 	cfg(NULL),
+	onFileReplaced(NULL),
+	callbackOwner(NULL),
 	commandEdited(false),
 	updatingCommand(false)
 {
@@ -70,9 +72,11 @@ __fastcall TfrmFfmpegConvert::TfrmFfmpegConvert(TComponent* Owner)
 }
 //---------------------------------------------------------------------------
 
-void TfrmFfmpegConvert::ShowModalWithFile(FfmpegConvertConf *cfg, AnsiString fileName)
+void TfrmFfmpegConvert::ShowModalWithFile(FfmpegConvertConf *cfg, AnsiString fileName, TFileReplacedEvent onFileReplaced, void *callbackOwner)
 {
 	this->cfg = cfg;
+	this->onFileReplaced = onFileReplaced;
+	this->callbackOwner = callbackOwner;
 	edSourceFile->Text = fileName;
 	edOutputFile->Text = GetDefaultOutputPath(fileName);
 	ShowModal();
@@ -87,6 +91,7 @@ void TfrmFfmpegConvert::LoadConfig(void)
 	}
 
 	edFfmpegPath->Text = cfg->ffmpegPath;
+	chkReplaceOriginal->Checked = cfg->replaceOriginal;
 
 	if (cfg->videoCodec >= FfmpegConvertConf::VIDEO_CODEC_X265 &&
 		cfg->videoCodec <= FfmpegConvertConf::VIDEO_CODEC_COPY)
@@ -138,6 +143,7 @@ void TfrmFfmpegConvert::StoreConfig(void)
 	}
 
 	cfg->ffmpegPath = edFfmpegPath->Text.Trim();
+	cfg->replaceOriginal = chkReplaceOriginal->Checked;
 
 	if (cbVideoCodec->ItemIndex >= FfmpegConvertConf::VIDEO_CODEC_X265 &&
 		cbVideoCodec->ItemIndex <= FfmpegConvertConf::VIDEO_CODEC_COPY)
@@ -486,8 +492,10 @@ void __fastcall TfrmFfmpegConvert::btnStartClick(TObject *Sender)
 		MessageBox(Handle, "Command line is empty.", Caption.c_str(), MB_ICONEXCLAMATION);
 		return;
 	}
-	// /k keeps the console window open so conversion progress and errors stay visible
-	AnsiString cmdLine = "cmd.exe /k " + Quote(command);
+	bool replaceOriginal = chkReplaceOriginal->Checked;
+	// /k keeps the console window open so conversion progress and errors stay visible;
+	// when replacing original file ffmpeg is started directly so its exit code can be checked
+	AnsiString cmdLine = replaceOriginal ? command : AnsiString("cmd.exe /k " + Quote(command));
 
 	STARTUPINFO si;
 	ZeroMemory(&si, sizeof(si));
@@ -517,8 +525,22 @@ void __fastcall TfrmFfmpegConvert::btnStartClick(TObject *Sender)
 		return;
 	}
 
-	CloseHandle(pi.hProcess);
 	CloseHandle(pi.hThread);
+	if (replaceOriginal)
+	{
+		Job job;
+		job.hProcess = pi.hProcess;
+		job.sourceFile = sourceFile;
+		job.outputFile = outputFile;
+		job.onFileReplaced = onFileReplaced;
+		job.callbackOwner = callbackOwner;
+		jobs.push_back(job);
+		tmrJobs->Enabled = true;
+	}
+	else
+	{
+		CloseHandle(pi.hProcess);
+	}
 
 	ModalResult = mrOk;
 	Close();
@@ -596,6 +618,108 @@ void __fastcall TfrmFfmpegConvert::FormShow(TObject *Sender)
 	ModalResult = mrNone;
 	LoadConfig();
 	UpdateControls();
+}
+//---------------------------------------------------------------------------
+
+void TfrmFfmpegConvert::ClearCallbacks(void *owner)
+{
+	for (unsigned int i = 0; i < jobs.size(); i++)
+	{
+		if (jobs[i].callbackOwner == owner)
+		{
+			jobs[i].onFileReplaced = NULL;
+			jobs[i].callbackOwner = NULL;
+		}
+	}
+	if (callbackOwner == owner)
+	{
+		onFileReplaced = NULL;
+		callbackOwner = NULL;
+	}
+}
+//---------------------------------------------------------------------------
+
+void TfrmFfmpegConvert::FinishJob(const Job &job, DWORD exitCode)
+{
+	AnsiString title = "Convert with FFmpeg";
+	if (exitCode != 0)
+	{
+		AnsiString msg;
+		msg.sprintf("FFmpeg finished with error (exit code %u).\nOriginal file was not replaced:\n%s",
+			static_cast<unsigned int>(exitCode), job.sourceFile.c_str());
+		Application->MessageBox(msg.c_str(), title.c_str(), MB_ICONEXCLAMATION);
+		return;
+	}
+
+	HANDLE hFile = CreateFile(job.outputFile.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	LARGE_INTEGER outSize;
+	outSize.QuadPart = 0;
+	if (hFile != INVALID_HANDLE_VALUE)
+	{
+		GetFileSizeEx(hFile, &outSize);
+		CloseHandle(hFile);
+	}
+	if (outSize.QuadPart <= 0)
+	{
+		Application->MessageBox((AnsiString("Output file is missing or empty, original file was not replaced:\n") + job.outputFile).c_str(),
+			title.c_str(), MB_ICONEXCLAMATION);
+		return;
+	}
+
+	// output extension is kept (container may differ from source), so target name can differ from the source name
+	AnsiString target = ChangeFileExt(job.sourceFile, ExtractFileExt(job.outputFile));
+	bool sameName = SameFileName(target, job.sourceFile);
+	bool targetIsOutput = SameFileName(target, job.outputFile);	// output was already named as the final file
+	if (!sameName && !targetIsOutput && FileExists(target))
+	{
+		Application->MessageBox((AnsiString("Cannot replace original file - target file already exists:\n") + target +
+			"\n\nConverted file was left as:\n" + job.outputFile).c_str(), title.c_str(), MB_ICONEXCLAMATION);
+		return;
+	}
+	if (!DeleteFile(job.sourceFile.c_str()))
+	{
+		AnsiString msg;
+		msg.sprintf("Cannot delete original file (error %u, is it being played?):\n%s\n\nConverted file was left as:\n%s",
+			static_cast<unsigned int>(GetLastError()), job.sourceFile.c_str(), job.outputFile.c_str());
+		Application->MessageBox(msg.c_str(), title.c_str(), MB_ICONEXCLAMATION);
+		return;
+	}
+	if (!targetIsOutput &&
+		!MoveFileEx(job.outputFile.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED))
+	{
+		AnsiString msg;
+		msg.sprintf("Original file was deleted, but moving converted file failed (error %u).\nConverted file:\n%s",
+			static_cast<unsigned int>(GetLastError()), job.outputFile.c_str());
+		Application->MessageBox(msg.c_str(), title.c_str(), MB_ICONEXCLAMATION);
+		return;
+	}
+	if (job.onFileReplaced)
+	{
+		job.onFileReplaced(job.sourceFile, target);
+	}
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TfrmFfmpegConvert::tmrJobsTimer(TObject *Sender)
+{
+	tmrJobs->Enabled = false;
+	for (unsigned int i = 0; i < jobs.size(); )
+	{
+		DWORD exitCode = 0;
+		if (WaitForSingleObject(jobs[i].hProcess, 0) == WAIT_OBJECT_0)
+		{
+			GetExitCodeProcess(jobs[i].hProcess, &exitCode);
+			CloseHandle(jobs[i].hProcess);
+			Job job = jobs[i];
+			jobs.erase(jobs.begin() + i);
+			FinishJob(job, exitCode);	// shows message boxes - pumps messages, hence job is removed beforehand
+		}
+		else
+		{
+			i++;
+		}
+	}
+	tmrJobs->Enabled = !jobs.empty();
 }
 //---------------------------------------------------------------------------
 

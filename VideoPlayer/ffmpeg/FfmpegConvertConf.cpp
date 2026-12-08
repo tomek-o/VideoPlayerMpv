@@ -20,6 +20,7 @@ void FfmpegConvertConf::fromJson(const Json::Value &ffcJson)
 	ffcJson.getIntInRange("audioCodec", audioCodec, AUDIO_CODEC_COPY, AUDIO_CODEC_MP3);
 	ffcJson.getIntInRange("audioBitrate", audioBitrate, AUDIO_BITRATE_MIN, AUDIO_BITRATE_MAX);
 	ffcJson.getAString("extraParams", extraParams);
+	ffcJson.getBool("replaceOriginal", replaceOriginal);
 }
 //---------------------------------------------------------------------------
 
@@ -33,5 +34,6 @@ void FfmpegConvertConf::toJson(Json::Value &ffcJson) const
 	ffcJson["audioCodec"] = audioCodec;
 	ffcJson["audioBitrate"] = audioBitrate;
 	ffcJson["extraParams"] = extraParams;
+	ffcJson["replaceOriginal"] = replaceOriginal;
 }
 //---------------------------------------------------------------------------

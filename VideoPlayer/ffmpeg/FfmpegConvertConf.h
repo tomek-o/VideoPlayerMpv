@@ -57,6 +57,7 @@ struct FfmpegConvertConf
 	int audioCodec;			///< AudioCodec
 	int audioBitrate;		///< kbps
 	AnsiString extraParams;		///< appended to ffmpeg command line, before output file
+	bool replaceOriginal;		///< after successful conversion replace source file with the output
 
 	bool operator==(const FfmpegConvertConf& right) const {
 		if (ffmpegPath != right.ffmpegPath ||
@@ -66,7 +67,8 @@ struct FfmpegConvertConf
 			videoScale != right.videoScale ||
 			audioCodec != right.audioCodec ||
 			audioBitrate != right.audioBitrate ||
-			extraParams != right.extraParams)
+			extraParams != right.extraParams ||
+			replaceOriginal != right.replaceOriginal)
 		{
 			return false;
 		}
@@ -81,7 +83,8 @@ struct FfmpegConvertConf
 		videoScale(0),
 		audioCodec(AUDIO_CODEC_COPY),
 		audioBitrate(AUDIO_BITRATE_DEFAULT),
-		extraParams("")
+		extraParams(""),
+		replaceOriginal(false)
 	{
 	}
 

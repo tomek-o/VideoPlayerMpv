@@ -56,6 +56,17 @@ object frmFfmpegConvert: TfrmFfmpegConvert
     TabOrder = 0
     ExplicitTop = 391
     ExplicitWidth = 457
+    object chkReplaceOriginal: TCheckBox
+      Left = 136
+      Top = 12
+      Width = 430
+      Height = 17
+      Hint = 'After successful conversion the source file is deleted and the output is moved in its place (output extension is used); playlist data is refreshed'
+      Caption = 'Replace original file after successful conversion'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 1
+    end
     object btnStart: TButton
       Left = 8
       Top = 8
@@ -286,6 +297,12 @@ object frmFfmpegConvert: TfrmFfmpegConvert
     ShowHint = True
     TabOrder = 8
     OnChange = memoCommandChange
+  end
+  object tmrJobs: TTimer
+    Enabled = False
+    OnTimer = tmrJobsTimer
+    Left = 40
+    Top = 320
   end
   object OpenDialog: TOpenDialog
     DefaultExt = 'exe'

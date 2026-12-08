@@ -18,9 +18,19 @@ __fastcall TfrmPlaylist::TfrmPlaylist(TComponent* Owner, AnsiString fileName)
 	callbackStartPlaying(NULL),
 	callbackGetPlaylists(NULL),
 	fileName(fileName),
-	fileLoaded(false)
+	fileLoaded(false),
+	loadFailed(false)
 {
 	playlist.setBaseDir(ExtractFileDir(fileName));
+}
+//---------------------------------------------------------------------------
+
+__fastcall TfrmPlaylist::~TfrmPlaylist()
+{
+	// pending conversions must not call back into destroyed form
+	// at application shutdown the convert form may be already gone
+	if (frmFfmpegConvert && !Application->Terminated)
+		frmFfmpegConvert->ClearCallbacks(this);
 }
 //---------------------------------------------------------------------------
 
@@ -29,6 +39,8 @@ int TfrmPlaylist::load(void)
 	if (fileLoaded)
 		return 0;
 	int rc = playlist.loadFromFile(this->fileName);
+	// missing file is fine (new playlist); existing but unreadable one must not be silently overwritten
+	loadFailed = (rc != 0 && FileExists(this->fileName));
 	edFilter->Text = playlist.getFilterText();
 	update();
 	int position = playlist.getPosition();
@@ -54,6 +66,15 @@ int TfrmPlaylist::saveToFile(AnsiString fileName)
 	else
 	{
     	playlist.setPosition(-1);
+	}
+	if (loadFailed)
+	{
+		AnsiString backup = this->fileName + ".bad";
+		if (!FileExists(backup) && CopyFile(this->fileName.c_str(), backup.c_str(), TRUE))
+		{
+			LOG("Playlist %s could not be loaded - original kept as %s\n", this->fileName.c_str(), backup.c_str());
+		}
+		loadFailed = false;
 	}
 	return playlist.saveToFile(this->fileName);
 }
@@ -898,14 +919,14 @@ void __fastcall TfrmPlaylist::miEditUrlClick(TObject *Sender)
 		return;
 	int id = item->Index;
 	const std::vector<FilteredPlaylistEntry>& entries = playlist.getFilteredEntries();
-	const FilteredPlaylistEntry &fentry = entries[id];
-
+	// copy - entry reference might be invalidated by playback updates while dialog is shown
+	const unsigned int entryId = entries[id].id;
 	frmAddUrl->Caption = "Edit URL";
-	frmAddUrl->set(fentry.entry.url, fentry.entry.name);
+	frmAddUrl->set(entries[id].entry.url, entries[id].entry.name);
 	frmAddUrl->ShowModal();
 	if (frmAddUrl->ModalResult == mrOk)
 	{
-		playlist.updateUrl(fentry.id, frmAddUrl->getUrl(), frmAddUrl->getName());
+		playlist.updateUrl(entryId, frmAddUrl->getUrl(), frmAddUrl->getName());
 		update();
 	}
 }
@@ -1056,7 +1077,17 @@ void __fastcall TfrmPlaylist::miFfmpegConvertClick(TObject *Sender)
 		return;	// URL entry - nothing to convert
 	// copy - entry reference might be invalidated by playback updates while dialog is shown
 	AnsiString fileName = playlist.getFullPath(entry.entry.fileName);
-	frmFfmpegConvert->ShowModalWithFile(&appSettings.ffmpegConvert, fileName);	
+	frmFfmpegConvert->ShowModalWithFile(&appSettings.ffmpegConvert, fileName, onFfmpegFileReplaced, this);
+}
+//---------------------------------------------------------------------------
+
+void __fastcall TfrmPlaylist::onFfmpegFileReplaced(const AnsiString &oldFile, const AnsiString &newFile)
+{
+	// file data (size, time stamp, bitrate, length) is no longer valid
+	if (playlist.fileReplaced(oldFile, newFile) > 0)
+	{
+		update();
+	}
 }
 //---------------------------------------------------------------------------
 

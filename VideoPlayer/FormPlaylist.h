@@ -87,9 +87,11 @@ __published:	// IDE-managed Components
 	void __fastcall miPathsSelectedRelativeClick(TObject *Sender);
 	void __fastcall miPathsSelectedAbsoluteClick(TObject *Sender);
 	void __fastcall miFfmpegConvertClick(TObject *Sender);
+	void __fastcall onFfmpegFileReplaced(const AnsiString &oldFile, const AnsiString &newFile);
 private:	// User declarations
 	AnsiString fileName;
 	bool fileLoaded;
+	bool loadFailed;	///< playlist file exists but could not be parsed - backup is made before overwriting
 	Playlist playlist;
 	void update(void);
 	std::set<unsigned int> getSelectedIds(void);
@@ -106,6 +108,7 @@ private:	// User declarations
 	void __fastcall miMoveToPlaylistTargetClick(TObject *Sender);
 public:		// User declarations
 	__fastcall TfrmPlaylist(TComponent* Owner, AnsiString fileName);
+	__fastcall ~TfrmPlaylist();
 	int load(void);
 	AnsiString getFullPath(const AnsiString &path) const {
 		return playlist.getFullPath(path);

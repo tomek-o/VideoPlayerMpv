@@ -30,6 +30,10 @@ private:
 	AnsiString filterText;
 	AnsiString baseDir;	///< directory of playlist file, base for relative paths
 	AnsiString toAbsolute(const AnsiString &path) const;
+	/// key for duplicate detection: normalized full path (case-insensitive) or URL
+	AnsiString duplicateKey(const PlaylistEntry &entry) const;
+	/// path for file operations (delete, rename) - never relative to process working directory when playlist directory is known
+	AnsiString getFileOpPath(const AnsiString &path) const;
 public:
 	Playlist(void);
 	int loadFromFile(AnsiString fileName);
@@ -83,6 +87,11 @@ public:
 	void setBitrateVideo(unsigned int id, int val);
 	void setBitrateAudio(unsigned int id, int val);
 	int resetBitrateInfo(unsigned int id);
+	/** \brief Invalidate cached data (size, time stamp, bitrates, length) of entries
+		pointing to a file that was replaced on disk; entry file name gets new extension if needed.
+		\return number of entries updated
+	*/
+	int fileReplaced(const AnsiString &oldFullPath, const AnsiString &newFullPath);
 	void setSkipIntroOutro(const std::set<unsigned int>& ids, unsigned int intro, unsigned int outro);
 
 	void addUrl(AnsiString url, AnsiString name);
